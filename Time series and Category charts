@@ -1,0 +1,75 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+
+data = {
+    "Date": pd.date_range(start="2024-01-01", periods=12, freq="M"),
+    "Sales": [12000, 15000, 17000, 16000, 18000, 20000,
+              22000, 21000, 23000, 25000, 27000, 30000],
+    "Category": ["Electronics", "Clothing", "Electronics", "Grocery",
+                 "Clothing", "Electronics", "Grocery", "Clothing",
+                 "Electronics", "Grocery", "Clothing", "Electronics"]
+}
+
+df = pd.DataFrame(data)
+df["Month"] = df["Date"].dt.to_period("M")
+df["Quarter"] = df["Date"].dt.to_period("Q")
+
+plt.figure()
+plt.plot(df["Date"], df["Sales"], marker="o")
+plt.title("Sales Over Time")
+plt.xlabel("Date")
+plt.ylabel("Sales Amount")
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.savefig("sales_over_time.png")
+plt.show()
+
+monthly_sales = df.groupby("Month")["Sales"].sum()
+plt.figure()
+monthly_sales.plot(kind="line", marker="o")
+plt.title("Monthly Sales Aggregation")
+plt.xlabel("Month")
+plt.ylabel("Total Sales")
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.savefig("monthly_sales.png")
+plt.show()
+
+quarterly_sales = df.groupby("Quarter")["Sales"].sum()
+plt.figure()
+quarterly_sales.plot(kind="line", marker="o")
+plt.title("Quarterly Sales Aggregation")
+plt.xlabel("Quarter")
+plt.ylabel("Total Sales")
+plt.tight_layout()
+plt.savefig("quarterly_sales.png")
+plt.show()
+
+category_sales = df.groupby("Category")["Sales"].sum()
+plt.figure()
+category_sales.plot(kind="bar")
+plt.title("Sales by Category")
+plt.xlabel("Category")
+plt.ylabel("Total Sales")
+plt.tight_layout()
+plt.savefig("category_sales_bar.png")
+plt.show()
+
+plt.figure()
+category_sales.plot(kind="pie", autopct="%1.1f%%")
+plt.title("Category Share in Total Sales")
+plt.ylabel("")
+plt.tight_layout()
+plt.savefig("category_sales_pie.png")
+plt.show()
+
+summary = f"""
+Total Sales: {df['Sales'].sum()}
+Highest Sales Month: {df.loc[df['Sales'].idxmax()]['Month']}
+Top Category: {category_sales.idxmax()}
+"""
+
+with open("sales_summary.txt", "w") as f:
+    f.write(summary)
+
+print("Project completed successfully")
